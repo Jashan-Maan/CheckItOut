@@ -3,7 +3,7 @@ import { User } from "../models/user.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const getAllUser = asyncHandler(async (req, res) => {
-  const users = await User.find({ role: "user" });
+  const users = await User.find({ role: "user" }).select("-password");
 
   res.status(200).json({
     success: true,
