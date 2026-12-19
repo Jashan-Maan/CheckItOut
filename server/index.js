@@ -1,0 +1,36 @@
+import dotenv from "dotenv";
+dotenv.config();
+import express from "express";
+import cors from "cors";
+import { connecDB } from "./src/config/db.js";
+import cookieParser from "cookie-parser";
+
+const app = express();
+
+const PORT = process.env.PORT || 5000;
+
+app.use(express.json());
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: true }));
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  }),
+);
+
+await connecDB();
+
+import userRouter from "./src/routes/auth.routes.js";
+
+app.use("/api/v1/auth", userRouter);
+
+import postRouter from "./src/routes/post.route.js";
+app.use("/api/v1/posts", postRouter);
+
+import adminRouter from "./src/routes/admin.route.js";
+app.use("/api/v1/admin", adminRouter);
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port http://localhost:${PORT}`);
+});

@@ -1,0 +1,54 @@
+import { Post } from "../models/post.model.js";
+import { User } from "../models/user.model.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+
+export const getAllUser = asyncHandler(async (req, res) => {
+  const users = await User.find({ role: "user" });
+
+  res.status(200).json({
+    success: true,
+    message: "User data is fetched",
+    data: users,
+  });
+});
+
+export const updateUserStatus = asyncHandler(async (req, res) => {
+  const { status } = req.body;
+  const { id } = req.params;
+
+  const updatedUser = await User.findByIdAndUpdate(
+    id,
+    { $set: status },
+    { new: true },
+  );
+
+  const user = updatedUser.toObject();
+  delete user.password;
+
+  res.status(200).json({
+    success: true,
+    message: "user Status is updated.",
+    data: user,
+  });
+});
+
+export const getPosts = asyncHandler(async (req, res) => {
+  const post = await Post.find();
+
+  res.status(200).json({
+    success: true,
+    message: "All Posts are fetched",
+    data: post,
+  });
+});
+
+export const deletePost = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  await Post.findByIdAndDelete(id);
+
+  res.status(200).json({
+    success: true,
+    message: "Post is removed successfully",
+  });
+});
