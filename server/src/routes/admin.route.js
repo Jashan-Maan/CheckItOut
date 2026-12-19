@@ -4,7 +4,7 @@ import {
   getAllUser,
   getPosts,
   updateUserStatus,
-} from "../controllers/admin.controlller.js";
+} from "../controllers/admin.controller.js";
 import { authenticateAdmin } from "../middlewares/auth.middleware.js";
 
 const router = Router();

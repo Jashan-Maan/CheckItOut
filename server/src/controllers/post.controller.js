@@ -47,15 +47,25 @@ export const updatePost = asyncHandler(async (req, res) => {
     });
   }
 
+  const updates = {};
+
+  if (content !== undefined) {
+    updates.content = content;
+  }
+
+  if (imageUrl !== undefined) {
+    updates.image = imageUrl;
+  }
+
   const updatedPost = await Post.findOneAndUpdate(
     {
       _id: id,
       author: req.user._id,
     },
     {
-      $set: req.body,
+      $set: updates,
     },
-    { new: true },
+    { new: true, runValidators: true },
   );
 
   res.status(200).json({
@@ -90,8 +100,10 @@ export const changeLike = asyncHandler(async (req, res) => {
 
   // Post is liked already, unlike it.
   if (post) {
-    post.likes = null;
-    const updatedPost = await Post.save({ new: true });
+    post.likes = post.likes.filter(
+      (like) => like.toString() !== _id.toString(),
+    );
+    const updatedPost = await post.save({ new: true });
 
     res.status(200).json({
       success: true,
@@ -103,7 +115,7 @@ export const changeLike = asyncHandler(async (req, res) => {
   // Like the post
   const updatedPost = await Post.findOneAndUpdate(
     { _id: id },
-    { $set: { likes: _id } },
+    { $addToSet: { likes: _id } },
     { new: true },
   );
 
