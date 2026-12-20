@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
 import cors from "cors";
-import { connecDB } from "./src/config/db.js";
+import { connecDB } from "./config/db.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -21,14 +21,14 @@ app.use(
 
 await connecDB();
 
-import userRouter from "./src/routes/auth.routes.js";
+import userRouter from "./routes/auth.routes.js";
 
 app.use("/api/v1/auth", userRouter);
 
-import postRouter from "./src/routes/post.route.js";
+import postRouter from "./routes/post.route.js";
 app.use("/api/v1/posts", postRouter);
 
-import adminRouter from "./src/routes/admin.route.js";
+import adminRouter from "./routes/admin.route.js";
 app.use("/api/v1/admin", adminRouter);
 
 app.listen(PORT, () => {
