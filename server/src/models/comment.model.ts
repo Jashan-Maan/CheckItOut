@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
-import { Post } from "../models/post.model.js";
-import { User } from "../models/user.model.js";
+import { Post } from "./post.model.js";
+import { User } from "./user.model.js";
 
 const commentSchema = new Schema(
   {
