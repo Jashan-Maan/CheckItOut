@@ -2,6 +2,7 @@ import { Post } from "../models/post.model.ts";
 import { User } from "../models/user.model.ts";
 import { asyncHandler } from "../utils/asyncHandler.ts";
 
+
 export const getAllUser = asyncHandler(async (req: Request, res: Response) => {
   const users = await User.find({ role: "user" });
 
@@ -10,7 +11,7 @@ export const getAllUser = asyncHandler(async (req: Request, res: Response) => {
     message: "User data is fetched",
     data: users,
   });
-});
+})
 
 export const updateUserStatus = asyncHandler(
   async (req: Request, res: Response) => {
