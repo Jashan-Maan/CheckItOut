@@ -2,18 +2,13 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { User } from "../models/user.model.js";
 import { cookiesOptions } from "../config/cookieConfig.js";
 import type { RequestHandler } from "express";
-
-
+import { registerSchema } from "../validators/auth.validator.js";
 
 export const registerUser: RequestHandler = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.body;
+  const isValid = registerSchema.safeParse(req.body);
 
-  if (!name || !email || !password) {
-    res.status(400).json("Name, email and password are complusory.");
-  }
-
-  if (password.length < 8) {
-    res.status(400).json("Password must be 8 letter or greater.");
+  if (!isValid.success) {
+    throw new Error(isValid.error);
   }
 
   const createdUser = await User.create({
