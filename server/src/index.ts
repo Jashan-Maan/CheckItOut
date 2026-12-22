@@ -7,7 +7,7 @@ import cookieParser from "cookie-parser";
 
 const app = express();
 
-const PORT = process.env.PORT || 5000;
+const PORT = port || 5000;
 
 app.use(express.json());
 app.use(cookieParser());
@@ -29,6 +29,7 @@ import postRouter from "./routes/post.route.js";
 app.use("/api/v1/posts", postRouter);
 
 import adminRouter from "./routes/admin.route.js";
+import { port } from "./config/envConfig.js";
 app.use("/api/v1/admin", adminRouter);
 
 app.listen(PORT, () => {

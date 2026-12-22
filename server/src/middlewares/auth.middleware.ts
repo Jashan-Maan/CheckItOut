@@ -1,56 +1,64 @@
+import type { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
+import { User } from "../models/user.model.js";
+import { tokenSecret } from "../config/envConfig.js";
 
-export const authenticateUSer = async (req, res, next) => {
+export const authenticateUSer: RequestHandler = async (req, res, next) => {
   try {
     const { token } = req.cookies;
 
-    if (!token) {
-      return res.status(403).json("Forbidden Request");
+    if (!tokenSecret) {
+      throw new Error("JWT secret is missing");
     }
 
-    const data = jwt.verify(token, process.env.JWT_TOKEN_SECRET);
-
-    if (!data) {
-      return res.status(403).json({
-        success: true,
-        message: "Invalid Token Or Expired Token",
+    if (typeof token !== "string") {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required.",
       });
     }
 
-    req.user = data;
+    const decoded = jwt.verify(token, tokenSecret);
+
+    if (!decoded) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid token",
+      });
+    }
+
+    const user = await User.findById(decoded._id);
+
+    if (!user || user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied",
+      });
+    }
+
+    req.user = {
+      _id: user._id.toString(),
+      role: user.role,
+    };
+
     next();
   } catch (error) {
-    res.status(500).json({ success: true, message: "Internal Server Error" });
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expiry token",
+      });
+    }
+    next(error);
   }
 };
 
-export const authenticateAdmin = async (req, res, next) => {
-  try {
-    const { token } = req.cookies;
-
-    if (!token) {
-      return res.status(403).json("Forbidden Request, Token is not valid.");
-    }
-
-    const data = jwt.verify(token, process.env.JWT_TOKEN_SECRET);
-
-    if (!data) {
-      return res.status(403).json({
-        success: false,
-        message: "Invalid Token Or Expired Token",
-      });
-    }
-
-    if (data.role !== "admin") {
-      return res.status(403).json({
-        success: false,
-        message: "Access Denied",
-      });
-    }
-
-    req.user = data;
-    next();
-  } catch (error) {
-    res.status(500).json({ success: true, message: "Internal Server Error" });
+export const authenticateAdmin: RequestHandler = async (req, res, next) => {
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({
+      success: false,
+      message: "Access denied",
+    });
   }
+  next();
 };
