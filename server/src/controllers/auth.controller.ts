@@ -1,8 +1,11 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { User } from "../models/user.model.js";
 import { cookiesOptions } from "../config/cookieConfig.js";
+import type { RequestHandler } from "express";
 
-export const registerUser = asyncHandler(async (req, res) => {
+
+
+export const registerUser: RequestHandler = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
 
   if (!name || !email || !password) {
