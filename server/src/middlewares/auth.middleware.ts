@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
 import { tokenSecret } from "../config/envConfig.js";
 
-export const authenticateUSer: RequestHandler = async (req, res, next) => {
+export const authenticateUser: RequestHandler = async (req, res, next) => {
   try {
     const { token } = req.cookies;
 
