@@ -1,22 +1,41 @@
-import mongoose, { Schema } from "mongoose";
+import { Schema, model, Model } from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
-const userSchema = new Schema(
+interface IUser {
+  name: string;
+  email: string;
+  password: string;
+  role: "user" | "admin";
+  status: "active" | "inactive";
+}
+
+interface IUserMethods {
+  isPasswordCorrect(password: string): Promise<boolean>;
+  generateToken(): string;
+}
+
+type UserModel = Model<IUser, {}, IUserMethods>;
+
+const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   {
     name: {
       type: String,
-      requrired: true,
+      required: true,
+      trim: true,
     },
     email: {
       type: String,
       unique: true,
       trim: true,
       required: true,
+      lowercase: true,
     },
     password: {
       type: String,
       required: true,
+      select: false,
+      minlength: [8, "Password must be at least 8 characters long"],
     },
     role: {
       type: String,
@@ -32,31 +51,36 @@ const userSchema = new Schema(
   { timestamps: true },
 );
 
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
 
   // Hash the password
   this.password = await bcrypt.hash(this.password, 10);
-  next;
 });
 
-userSchema.methods.isPasswordCorrect = async function (password) {
+userSchema.methods.isPasswordCorrect = async function (
+  password: string,
+): Promise<boolean> {
   return await bcrypt.compare(password, this.password);
 };
 
-userSchema.methods.generateToken = function () {
+userSchema.methods.generateToken = function (): string {
+  const secret = process.env.JWT_TOKEN_SECRET;
+
+  if (!secret) {
+    throw new Error("JWT Secret is not defined");
+  }
+
   return jwt.sign(
     {
       _id: this._id,
-      email: this.email,
-      name: this.name,
       role: this.role,
     },
-    process.env.JWT_TOKEN_SECRET,
+    secret,
     {
-      expiresIn: process.env.JWT_TOKEN_EXPIRY,
+      expiresIn: process.env.JWT_TOKEN_EXPIRY as string,
     },
   );
 };
 
-export const User = mongoose.model("User", userSchema);
+export const User = model<IUser, UserModel>("User", userSchema);
