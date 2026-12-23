@@ -30,7 +30,11 @@ app.use("/api/v1/posts", postRouter);
 
 import adminRouter from "./routes/admin.route.js";
 import { port } from "./config/envConfig.js";
+import { errorHandler, notFound } from "./middlewares/error.middleware.js";
 app.use("/api/v1/admin", adminRouter);
+
+app.use(notFound);
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port http://localhost:${PORT}`);
