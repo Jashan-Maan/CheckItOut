@@ -7,7 +7,7 @@ import cookieParser from "cookie-parser";
 
 const app = express();
 
-const PORT = process.env.PORT || 5000;
+const PORT = port || 5000;
 
 app.use(express.json());
 app.use(cookieParser());
@@ -29,7 +29,12 @@ import postRouter from "./routes/post.route.js";
 app.use("/api/v1/posts", postRouter);
 
 import adminRouter from "./routes/admin.route.js";
+import { port } from "./config/envConfig.js";
+import { errorHandler, notFound } from "./middlewares/error.middleware.js";
 app.use("/api/v1/admin", adminRouter);
+
+app.use(notFound);
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port http://localhost:${PORT}`);

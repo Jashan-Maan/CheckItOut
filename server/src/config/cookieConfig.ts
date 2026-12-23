@@ -1,6 +1,8 @@
+import type { CookieOptions } from "express";
+
 const isProduction = process.env.NODE_ENV === "production";
 
-export const cookiesOptions = {
+export const cookiesOptions: CookieOptions = {
   secure: isProduction,
   httpOnly: true,
   sameSite: isProduction ? "None" : "Lax",
