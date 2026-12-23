@@ -1,6 +1,7 @@
 import { Schema, model, Model } from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { tokenExpiry, tokenSecret } from "../config/envConfig.js";
 
 interface IUser {
   name: string;
@@ -65,9 +66,7 @@ userSchema.methods.isPasswordCorrect = async function (
 };
 
 userSchema.methods.generateToken = function (): string {
-  const secret = process.env.JWT_TOKEN_SECRET;
-
-  if (!secret) {
+  if (!tokenSecret) {
     throw new Error("JWT Secret is not defined");
   }
 
@@ -76,9 +75,9 @@ userSchema.methods.generateToken = function (): string {
       _id: this._id,
       role: this.role,
     },
-    secret,
+    tokenSecret,
     {
-      expiresIn: process.env.JWT_TOKEN_EXPIRY as string,
+      expiresIn: tokenExpiry as string,
     },
   );
 };

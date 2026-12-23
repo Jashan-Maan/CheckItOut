@@ -1,17 +1,17 @@
-import { asyncHandler } from "../utils/asyncHandler.js";
-import { User } from "../models/user.model.js";
+import type { RequestHandler } from "express";
 import { cookiesOptions } from "../config/cookieConfig.js";
+import { User } from "../models/user.model.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { loginSchema, registerSchema } from "../validators/auth.validator.js";
 
-export const registerUser = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.body;
+export const registerUser: RequestHandler = asyncHandler(async (req, res) => {
+  const parsed = registerSchema.safeParse(req.body);
 
-  if (!name || !email || !password) {
-    res.status(400).json("Name, email and password are complusory.");
+  if (!parsed.success) {
+    throw new Error(parsed.error.message);
   }
 
-  if (password.length < 8) {
-    res.status(400).json("Password must be 8 letter or greater.");
-  }
+  const { name, email, password } = parsed.data;
 
   const createdUser = await User.create({
     name,
@@ -19,12 +19,7 @@ export const registerUser = asyncHandler(async (req, res) => {
     password,
   });
 
-  if (!createdUser) {
-    res.status(500).json("There is a internal error, try again later.");
-  }
-
-  const updatedUser = createdUser.toObject();
-  delete updatedUser.password;
+  const { password: _password, ...updatedUser } = createdUser.toObject();
 
   res.status(201).json({
     success: false,
@@ -33,30 +28,36 @@ export const registerUser = asyncHandler(async (req, res) => {
   });
 });
 
-export const loginUser = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+export const loginUser: RequestHandler = asyncHandler(async (req, res) => {
+  const parsed = loginSchema.safeParse(req.body);
 
-  if (!email || !password) {
-    res.status(402).json({
-      success: false,
-      message: "Email and Password are required",
-    });
+  if (!parsed.success) {
+    throw new Error(parsed.error.message);
   }
 
-  const user = await User.findOne({ email });
+  const { email, password } = parsed.data;
+
+  const user = await User.findOne({ email }).select("+password");
+
+  if (!user) {
+    res.status(404).json({
+      success: false,
+      message: "User not found",
+    });
+    return;
+  }
 
   const isPasswordCorrect = await user.isPasswordCorrect(password);
 
   if (!isPasswordCorrect) {
-    return res.status(403).json({
+    res.status(403).json({
       success: false,
       message: "Please Enter Correct Password",
     });
+    return;
   }
 
-  const updatedUser = user.toObject();
-  delete updatedUser.password;
-
+  const { password: _password, ...updatedUser } = user.toObject();
   const token = user.generateToken();
 
   res.status(201).cookie("token", token, cookiesOptions).json({
@@ -66,8 +67,14 @@ export const loginUser = asyncHandler(async (req, res) => {
   });
 });
 
-export const logout = asyncHandler(async (req, res) => {
-  const { _id } = req.user;
+export const logout: RequestHandler = asyncHandler(async (req, res) => {
+  if (!req.user) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication required.",
+    });
+    return;
+  }
 
   res.status(200).clearCookie("token").json({
     success: true,
@@ -75,13 +82,26 @@ export const logout = asyncHandler(async (req, res) => {
   });
 });
 
-export const getMe = asyncHandler(async (req, res) => {
-  const { _id } = req.user;
+export const getMe: RequestHandler = asyncHandler(async (req, res) => {
+  if (!req.user) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication required.",
+    });
+    return;
+  }
 
-  const user = await User.findById(_id);
+  const user = await User.findById(req.user._id);
 
-  const updatedUser = user.toObject();
-  delete updatedUser.password;
+  if (!user) {
+    res.status(404).json({
+      success: false,
+      message: "User not found",
+    });
+    return;
+  }
+
+  const { password: _password, ...updatedUser } = user.toObject();
 
   res.status(200).json({
     success: true,
