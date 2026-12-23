@@ -26,11 +26,7 @@ const postSchema = new Schema<IPost>(
     likes: [
       {
         type: Schema.Types.ObjectId,
-<<<<<<< HEAD
-        ref: User,
-=======
         ref: "User",
->>>>>>> refactor/typescript-migration
       },
     ],
   },

@@ -2,20 +2,14 @@ import { Post } from "../models/post.model.ts";
 import { User } from "../models/user.model.ts";
 import { asyncHandler } from "../utils/asyncHandler.ts";
 
-<<<<<<< HEAD
+
 export const getAllUser = asyncHandler(async (req, res) => {
   const users = await User.find({ role: "user" }).select("-password");
-=======
-export const getAllUser = asyncHandler(async (req: Request, res: Response) => {
-  const users = await User.find({ role: "user" });
->>>>>>> refactor/typescript-migration
-
   res.status(200).json({
     success: true,
     message: "User data is fetched",
     data: users,
   });
-});
 
 export const updateUserStatus = asyncHandler(
   async (req: Request, res: Response) => {
