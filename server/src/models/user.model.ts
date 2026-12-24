@@ -1,6 +1,6 @@
 import { Schema, model, Model } from "mongoose";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import { tokenExpiry, tokenSecret } from "../config/envConfig.js";
 
 interface IUser {
@@ -66,20 +66,14 @@ userSchema.methods.isPasswordCorrect = async function (
 };
 
 userSchema.methods.generateToken = function (): string {
-  if (!tokenSecret) {
-    throw new Error("JWT Secret is not defined");
+  if (!tokenSecret || !tokenExpiry) {
+    throw new Error("JWT configuration is missing");
   }
 
-  return jwt.sign(
-    {
-      _id: this._id,
-      role: this.role,
-    },
-    tokenSecret,
-    {
-      expiresIn: tokenExpiry as string,
-    },
-  );
+  return jwt.sign({ _id: this._id.toString() }, tokenSecret, {
+    algorithm: "HS256",
+    expiresIn: tokenExpiry as SignOptions["expiresIn"],
+  });
 };
 
 export const User = model<IUser, UserModel>("User", userSchema);
