@@ -3,37 +3,43 @@ import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
 import { tokenSecret } from "../config/envConfig.js";
 
+if (!tokenSecret) {
+  throw new Error("JWT secret is missing");
+}
+const secret: string = tokenSecret;
+
 export const authenticateUser: RequestHandler = async (req, res, next) => {
   try {
-    const { token } = req.cookies;
+    const token: unknown = req.cookies?.token;
 
-    if (!tokenSecret) {
-      throw new Error("JWT secret is missing");
-    }
-
-    if (typeof token !== "string") {
+    if (typeof token !== "string" || !token) {
       return res.status(401).json({
         success: false,
         message: "Authentication required.",
       });
     }
 
-    const decoded = jwt.verify(token, tokenSecret);
+    const decoded = jwt.verify(token, secret);
 
-    if (!decoded) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid token",
-      });
+    if (typeof decoded === "string" || typeof decoded._id !== "string") {
+      res.status(401).json({ success: false, message: "Invalid token" });
+      return;
     }
 
     const user = await User.findById(decoded._id);
 
-    if (!user || user.status !== "active") {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied",
-      });
+    if (!user) {
+      res
+        .status(401)
+        .json({ success: false, message: "Authentication required" });
+      return;
+    }
+
+    if (user.status !== "active") {
+      res
+        .status(403)
+        .json({ success: false, message: "Account is not active" });
+      return;
     }
 
     req.user = {

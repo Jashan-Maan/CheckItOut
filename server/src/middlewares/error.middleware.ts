@@ -1,13 +1,10 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
+import { ApiError } from "../utils/ApiError.js";
 
-type AppError = Error & { statusCode?: number };
+
 
 export const notFound: RequestHandler = (req, _res, next) => {
-  const error: AppError = new Error(
-    `Route not found: ${req.method} ${req.originalUrl}`,
-  );
-  error.statusCode = 404;
-  next(error);
+  next(new ApiError(404, `Route not found: ${req.method}${req.originalUrl}`));
 };
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
@@ -16,24 +13,15 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     return;
   }
 
-  const statusCode =
-    err instanceof Error &&
-    "statusCode" in err &&
-    typeof err.statusCode === "number"
-      ? err.statusCode
-      : 500;
+  const error =
+    err instanceof ApiError ? err : new ApiError(500, "Internal server error");
 
-  const message =
-    err instanceof Error && err.message
-      ? err.message
-      : "Internal server error";
-
-  if (statusCode === 500) {
+  if (!(err instanceof ApiError)) {
     console.error(err);
   }
 
-  res.status(statusCode).json({
+  res.status(error.statusCode).json({
     success: false,
-    message,
+    message: error.message,
   });
 };
