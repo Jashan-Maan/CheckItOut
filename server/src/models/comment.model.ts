@@ -1,8 +1,16 @@
-import mongoose, { Schema } from "mongoose";
+import { model, Schema, type Types } from "mongoose";
 import { Post } from "./post.model.js";
 import { User } from "./user.model.js";
 
-const commentSchema = new Schema(
+interface IComment {
+  post: Types.ObjectId;
+  author: Types.ObjectId;
+  content: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const commentSchema = new Schema<IComment>(
   {
     post: {
       type: Schema.Types.ObjectId,
@@ -12,13 +20,18 @@ const commentSchema = new Schema(
     author: {
       type: Schema.Types.ObjectId,
       ref: User,
+      required: true,
     },
     content: {
       type: String,
       required: true,
+      trim: true,
+      maxLength: 1000,
     },
   },
   { timestamps: true },
 );
 
-export const Comment = mongoose.model("Comment", commentSchema);
+commentSchema.index({ post: 1, createdAt: -1 });
+
+export const Comment = model<IComment>("Comment", commentSchema);
