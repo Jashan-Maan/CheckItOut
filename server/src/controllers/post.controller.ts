@@ -1,21 +1,33 @@
+import type { RequestHandler } from "express";
+import { Types } from "mongoose";
 import { Comment } from "../models/comment.model.js";
 import { Post } from "../models/post.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { createPostSchema } from "../validators/post.validator.js";
+import {
+  createPostSchema,
+  updatePostSchema,
+} from "../validators/post.validator.js";
 
-export const createPost = asyncHandler(async (req, res) => {
+export const createPost: RequestHandler = asyncHandler(async (req, res) => {
   const parsed = createPostSchema.safeParse(req.body);
-  const { _id } = req.user;
 
   if (!parsed.success) {
     throw new Error(parsed.error.message);
   }
 
+  if (!req.user) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication required.",
+    });
+    return;
+  }
+
   const { content, imageUrl } = parsed.data;
 
   const post = await Post.create({
-    author: _id,
-    content: content,
+    author: req.user._id,
+    content,
     image: imageUrl ? imageUrl : "",
   });
 
@@ -26,7 +38,7 @@ export const createPost = asyncHandler(async (req, res) => {
   });
 });
 
-export const getAllPosts = asyncHandler(async (req, res) => {
+export const getAllPosts: RequestHandler = asyncHandler(async (req, res) => {
   const posts = await Post.find().sort({ createdAt: -1 });
 
   res.status(200).json({
@@ -36,18 +48,36 @@ export const getAllPosts = asyncHandler(async (req, res) => {
   });
 });
 
-export const updatePost = asyncHandler(async (req, res) => {
-  const { content, imageUrl } = req.body;
+export const updatePost: RequestHandler = asyncHandler(async (req, res) => {
+  const parsed = updatePostSchema.safeParse(req.body);
   const { id } = req.params;
 
-  if (!content && !imageUrl) {
+  if (!parsed.success) {
     res.status(400).json({
       success: false,
-      message: "Please provide image url or content to modify.",
+      message: parsed.error.message,
     });
+    return;
   }
 
-  const updates = {};
+  if (typeof id !== "string") {
+    res.status(400).json({
+      success: false,
+      message: "Post id is required.",
+    });
+    return;
+  }
+
+  if (!req.user) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication required.",
+    });
+    return;
+  }
+
+  const { content, imageUrl } = parsed.data;
+  const updates: { content?: string; image?: string } = {};
 
   if (content !== undefined) {
     updates.content = content;
@@ -75,10 +105,26 @@ export const updatePost = asyncHandler(async (req, res) => {
   });
 });
 
-export const deletePost = asyncHandler(async (req, res) => {
+export const deletePost: RequestHandler = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  const deletedPost = await Post.findOneAndDelete({
+  if (typeof id !== "string") {
+    res.status(400).json({
+      success: false,
+      message: "Post id is required.",
+    });
+    return;
+  }
+
+  if (!req.user) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication required.",
+    });
+    return;
+  }
+
+  await Post.findOneAndDelete({
     _id: id,
     author: req.user._id,
   });
@@ -89,9 +135,26 @@ export const deletePost = asyncHandler(async (req, res) => {
   });
 });
 
-export const changeLike = asyncHandler(async (req, res) => {
-  const { _id } = req.user;
+export const changeLike: RequestHandler = asyncHandler(async (req, res) => {
   const { id } = req.params;
+
+  if (typeof id !== "string") {
+    res.status(400).json({
+      success: false,
+      message: "Post id is required.",
+    });
+    return;
+  }
+
+  if (!req.user) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication required.",
+    });
+    return;
+  }
+
+  const { _id } = req.user;
 
   const unliked = await Post.findOneAndUpdate(
     { _id: id, likes: _id },
@@ -126,10 +189,20 @@ export const changeLike = asyncHandler(async (req, res) => {
   });
 });
 
-export const getComments = asyncHandler(async (req, res) => {
+export const getComments: RequestHandler = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  const comments = await Comment.find({ post: id }).sort({ createdAt: -1 });
+  if (typeof id !== "string") {
+    res.status(400).json({
+      success: false,
+      message: "Post id is required.",
+    });
+    return;
+  }
+
+  const comments = await Comment.find({
+    post: new Types.ObjectId(id),
+  }).sort({ createdAt: -1 });
 
   res.status(200).json({
     success: true,
@@ -138,22 +211,38 @@ export const getComments = asyncHandler(async (req, res) => {
   });
 });
 
-export const addComment = asyncHandler(async (req, res) => {
+export const addComment: RequestHandler = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { _id } = req.user;
   const { content } = req.body;
 
-  if (!content) {
+  if (typeof id !== "string") {
+    res.status(400).json({
+      success: false,
+      message: "Post id is required.",
+    });
+    return;
+  }
+
+  if (typeof content !== "string" || content.trim().length === 0) {
     res.status(403).json({
       success: false,
       message: "Content is required",
     });
+    return;
+  }
+
+  if (!req.user) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication required.",
+    });
+    return;
   }
 
   const comment = await Comment.create({
-    post: id,
-    author: _id,
-    content,
+    post: new Types.ObjectId(id),
+    author: req.user._id,
+    content: content.trim(),
   });
 
   res.status(200).json({

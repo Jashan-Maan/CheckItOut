@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { mongoUri } from "./envConfig.js";
 
-export const connecDB = async () => {
+export const connectDB = async () => {
   try {
     if (!mongoUri) {
       console.error("Mongo uri is not defined");

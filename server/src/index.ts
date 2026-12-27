@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
 import cors from "cors";
-import { connecDB } from "./config/db.js";
+import { connectDB } from "./config/db.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -19,7 +19,11 @@ app.use(
   }),
 );
 
-await connecDB();
+await connectDB();
+
+app.get("/health", (req, res) => {
+  res.status(200).json("Server is healthy");
+});
 
 import userRouter from "./routes/auth.routes.js";
 
