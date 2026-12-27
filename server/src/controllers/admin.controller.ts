@@ -1,29 +1,53 @@
-import { Post } from "../models/post.model.ts";
-import { User } from "../models/user.model.ts";
-import { asyncHandler } from "../utils/asyncHandler.ts";
+import type { RequestHandler } from "express";
+import { Post } from "../models/post.model.js";
+import { User } from "../models/user.model.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
-
-export const getAllUser = asyncHandler(async (req, res) => {
+export const getAllUser: RequestHandler = asyncHandler(async (_req, res) => {
   const users = await User.find({ role: "user" }).select("-password");
   res.status(200).json({
     success: true,
     message: "User data is fetched",
     data: users,
   });
+});
 
-export const updateUserStatus = asyncHandler(
-  async (req: Request, res: Response) => {
+export const updateUserStatus: RequestHandler = asyncHandler(
+  async (req, res) => {
     const { status } = req.body;
     const { id } = req.params;
 
+    if (typeof id !== "string") {
+      res.status(400).json({
+        success: false,
+        message: "User id is required.",
+      });
+      return;
+    }
+
+    if (status !== "active" && status !== "inactive") {
+      res.status(400).json({
+        success: false,
+        message: "Status must be either active or inactive.",
+      });
+      return;
+    }
+
     const updatedUser = await User.findByIdAndUpdate(
       id,
-      { $set: status },
+      { $set: { status } },
       { new: true },
-    );
+    ).select("-password");
+
+    if (!updatedUser) {
+      res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+      return;
+    }
 
     const user = updatedUser.toObject();
-    delete user.password;
 
     res.status(200).json({
       success: true,
@@ -33,20 +57,36 @@ export const updateUserStatus = asyncHandler(
   },
 );
 
-export const getPosts = asyncHandler(async (req, res) => {
-  const post = await Post.find();
+export const getPosts: RequestHandler = asyncHandler(async (_req, res) => {
+  const posts = await Post.find();
 
   res.status(200).json({
     success: true,
     message: "All Posts are fetched",
-    data: post,
+    data: posts,
   });
 });
 
-export const deletePost = asyncHandler(async (req, res) => {
+export const deletePost: RequestHandler = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  await Post.findByIdAndDelete(id);
+  if (typeof id !== "string") {
+    res.status(400).json({
+      success: false,
+      message: "Post id is required.",
+    });
+    return;
+  }
+
+  const deletedPost = await Post.findByIdAndDelete(id);
+
+  if (!deletedPost) {
+    res.status(404).json({
+      success: false,
+      message: "Post not found.",
+    });
+    return;
+  }
 
   res.status(200).json({
     success: true,
