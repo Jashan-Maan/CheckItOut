@@ -72,7 +72,7 @@ userSchema.methods.generateToken = function (): string {
 
   return jwt.sign({ _id: this._id.toString() }, tokenSecret, {
     algorithm: "HS256",
-    expiresIn: tokenExpiry as SignOptions["expiresIn"],
+    expiresIn: tokenExpiry as NonNullable<SignOptions["expiresIn"]>,
   });
 };
 
