@@ -1,12 +1,22 @@
-import { port } from "./config/envConfig.js";
+// Built-in library import
 import express from "express";
 import cors from "cors";
-import { connectDB } from "./config/db.js";
 import cookieParser from "cookie-parser";
 
-const app = express();
+// config imports
+import { port } from "./config/envConfig.js";
+import { connectDB } from "./config/db.js";
+
+// Routers
+import userRouter from "./routes/auth.routes.js";
+import postRouter from "./routes/post.route.js";
+import adminRouter from "./routes/admin.route.js";
+
+// Error Handling Middleware
+import { errorHandler, notFound } from "./middlewares/error.middleware.js";
 
 const PORT = port;
+const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
@@ -24,15 +34,8 @@ app.get("/health", (req, res) => {
   res.status(200).json("Server is healthy");
 });
 
-import userRouter from "./routes/auth.routes.js";
-
 app.use("/api/v1/auth", userRouter);
-
-import postRouter from "./routes/post.route.js";
 app.use("/api/v1/posts", postRouter);
-
-import adminRouter from "./routes/admin.route.js";
-import { errorHandler, notFound } from "./middlewares/error.middleware.js";
 app.use("/api/v1/admin", adminRouter);
 
 app.use(notFound);
