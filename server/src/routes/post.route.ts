@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticateUSer } from "../middlewares/auth.middleware.js";
+import { authenticateUser } from "../middlewares/auth.middleware.js";
 import {
   createPost,
   deletePost,
@@ -12,17 +12,17 @@ import {
 
 const router = Router();
 
-router.route("/").post(authenticateUSer, createPost).get(getAllPosts);
+router.route("/").post(authenticateUser, createPost).get(getAllPosts);
 router
   .route("/:id")
-  .patch(authenticateUSer, updatePost)
-  .delete(authenticateUSer, deletePost);
+  .patch(authenticateUser, updatePost)
+  .delete(authenticateUser, deletePost);
 
-router.route("/:id/like").post(authenticateUSer, changeLike);
+router.route("/:id/like").post(authenticateUser, changeLike);
 
 router
   .route("/:id/comments")
   .get(getComments)
-  .post(authenticateUSer, addComment);
+  .post(authenticateUser, addComment);
 
 export default router;

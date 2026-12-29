@@ -10,18 +10,18 @@ import {
   authenticateUser,
 } from "../middlewares/auth.middleware.js";
 
-const router = Router();
+const adminRouter: Router = Router();
 
-router.route("/users").get(authenticateUser, authenticateAdmin, getAllUser);
+adminRouter.route("/users").get(authenticateUser, authenticateAdmin, getAllUser);
 
-router
+adminRouter
   .route("/users/:id/status")
   .patch(authenticateUser, authenticateAdmin, updateUserStatus);
 
-router.route("/posts").get(authenticateUser, authenticateAdmin, getPosts);
+adminRouter.route("/posts").get(authenticateUser, authenticateAdmin, getPosts);
 
-router
+adminRouter
   .route("/posts/:id")
   .delete(authenticateUser, authenticateAdmin, deletePost);
 
-export default router;
+export default adminRouter;
