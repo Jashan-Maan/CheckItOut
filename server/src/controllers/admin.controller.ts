@@ -36,7 +36,7 @@ export const updateUserStatus: RequestHandler = asyncHandler(
     const updatedUser = await User.findByIdAndUpdate(
       id,
       { $set: { status } },
-      { new: true },
+      { returnDocument: "after" },
     ).select("-password");
 
     if (!updatedUser) {
