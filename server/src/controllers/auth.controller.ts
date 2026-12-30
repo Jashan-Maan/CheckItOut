@@ -8,7 +8,10 @@ export const registerUser: RequestHandler = asyncHandler(async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
 
   if (!parsed.success) {
-    throw new Error(parsed.error.message);
+    return res.status(400).json({
+      success: false,
+      message: parsed.error.message,
+    });
   }
 
   const { name, email, password } = parsed.data;
@@ -32,7 +35,10 @@ export const loginUser: RequestHandler = asyncHandler(async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
 
   if (!parsed.success) {
-    throw new Error(parsed.error.message);
+    return res.status(400).json({
+      success: false,
+      message: parsed.error.message,
+    });
   }
 
   const { email, password } = parsed.data;
