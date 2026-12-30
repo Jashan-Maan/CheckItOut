@@ -12,7 +12,10 @@ export const createPost: RequestHandler = asyncHandler(async (req, res) => {
   const parsed = createPostSchema.safeParse(req.body);
 
   if (!parsed.success) {
-    throw new Error(parsed.error.message);
+    return res.status(400).json({
+      success: false,
+      message: parsed.error.message,
+    });
   }
 
   if (!req.user) {
@@ -95,7 +98,7 @@ export const updatePost: RequestHandler = asyncHandler(async (req, res) => {
     {
       $set: updates,
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 
   res.status(200).json({
@@ -159,7 +162,7 @@ export const changeLike: RequestHandler = asyncHandler(async (req, res) => {
   const unliked = await Post.findOneAndUpdate(
     { _id: id, likes: _id },
     { $pull: { likes: _id } },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (unliked) {
     return res.status(200).json({
@@ -172,7 +175,7 @@ export const changeLike: RequestHandler = asyncHandler(async (req, res) => {
   const liked = await Post.findByIdAndUpdate(
     id,
     { $addToSet: { likes: _id } },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!liked) {
