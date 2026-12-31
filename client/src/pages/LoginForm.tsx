@@ -1,17 +1,24 @@
-import { useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
 import api from "../utils/api";
 
+interface AuthFormData {
+  name: string;
+  email: string;
+  password: string;
+}
+
+type AuthMode = "login" | "register";
 
 const LoginForm = () => {
-  const [state, setState] = useState("login");
+  const [state, setState] = useState<AuthMode>("login");
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<AuthFormData>({
     name: "",
     email: "",
     password: "",
   });
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -40,7 +47,7 @@ const LoginForm = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
