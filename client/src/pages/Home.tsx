@@ -1,7 +1,11 @@
+import LoginForm from "./LoginForm";
+
 const Home = () => {
   return (
-    <div>Home</div>
-  )
-}
+    <main className="min-h-screen">
+      <LoginForm />
+    </main>
+  );
+};
 
-export default Home
+export default Home;

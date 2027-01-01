@@ -1,10 +1,10 @@
 import { Routes, Route } from "react-router";
-import LoginForm from "./pages/LoginForm";
+import Home from "./pages/Home";
 
 const App = () => {
   return (
     <Routes>
-      <Route path="/" element={<LoginForm />} />
+      <Route path="/" element={<Home />} />
     </Routes>
   );
 };
