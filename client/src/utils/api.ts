@@ -1,7 +1,9 @@
 import axios from "axios";
+import { apiUrl } from "../config/envConfig";
 
 const api = axios.create({
-  baseURL: "http://localhost:8080/api/v1",
+  baseURL: apiUrl,
+  withCredentials: true,
 });
 
 export default api;

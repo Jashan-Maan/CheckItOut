@@ -1,5 +1,6 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import api from "../utils/api";
+import { ApiResponse, User } from "../types/api.types";
 
 interface AuthFormData {
   name: string;
@@ -25,7 +26,7 @@ const LoginForm = () => {
 
   const loginFunction = async () => {
     try {
-      const response = await api.post("/auth/login", {
+      const response = await api.post<ApiResponse<User>>("/auth/login", {
         email: formData.email,
         password: formData.password,
       });
@@ -36,7 +37,7 @@ const LoginForm = () => {
   };
   const registerFunction = async () => {
     try {
-      const response = await api.post("/auth/register", {
+      const response = await api.post<ApiResponse<User>>("/auth/register", {
         name: formData.name,
         email: formData.email,
         password: formData.password,
